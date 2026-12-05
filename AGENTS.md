@@ -92,6 +92,8 @@ inject advisory working-state context back into the ego.
   observation, routing, redaction, budget, or ego injection.
 - Run `python -m unittest tests.test_skill_contracts -v` when changing Scribe
   skills.
+- Run `python -m unittest tests.test_host_hermes_compat -v` when changing config,
+  the Imperium client identity, or the Pen & Paper store fallback.
 - Run `python -m py_compile` on touched Python files.
 - When changing Pen & Paper state integration, also run the corresponding
   `a0_pen_paper` state tests.

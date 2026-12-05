@@ -50,6 +50,9 @@ def reset() -> None:
 def _settings(cfg: dict | None) -> dict:
     effective = config.load_config() if cfg is None else cfg
     settings = {**config.DEFAULTS["imperium"], **effective.get("imperium", {})}
+    agent_id = settings.get("agent_id", "a0_scribe")
+    if agent_id not in {"a0_scribe", "scribe"}:
+        raise ValueError("unknown scribe agent id")
     base = settings["base_url"].rstrip("/")
     parsed = urllib.parse.urlsplit(base)
     if (
@@ -59,9 +62,10 @@ def _settings(cfg: dict | None) -> dict:
         or parsed.password is not None
         or parsed.query
         or parsed.fragment
-        or parsed.path != "/harnesses/a0_scribe/v1"
+        or parsed.path != f"/harnesses/{agent_id}/v1"
     ):
-        raise ValueError("expected the pinned a0_scribe harness URL")
+        raise ValueError("expected the pinned scribe harness URL")
+    settings["agent_id"] = agent_id
     settings["base_url"] = base
     for key in ("timeout_seconds", "circuit_cooldown_seconds"):
         value = float(settings[key])
@@ -103,9 +107,9 @@ def _record(outcome: str, settings: dict) -> None:
 def _request(settings: dict, path: str, payload: dict | None = None) -> tuple[Any, str]:
     headers = {
         "Content-Type": "application/json",
-        "X-Agent-Id": "a0_scribe",
+        "X-Agent-Id": settings.get("agent_id", "a0_scribe"),
         "X-Agent-Type": "scribe",
-        "X-App-Id": "a0_scribe",
+        "X-App-Id": settings.get("agent_id", "a0_scribe"),
         "X-Priority": settings["priority"],
     }
     key = os.environ.get(settings["api_key_env"], "")

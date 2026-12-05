@@ -26,10 +26,25 @@ adapter code.
 
 - The worker passes its effective config to the pinned client. Budget gates only inference.
 - The HTTP client ignores proxies, rejects redirects, uses env auth and sanitized counters.
+- `config.load_config()` order: DEFAULTS < `default_config.yaml` < A0 config <
+  `$SCRIBE_CONFIG_PATH` < env (`SCRIBE_RUNTIME_MODE`, `SCRIBE_IMPERIUM_BASE_URL`,
+  `SCRIBE_AGENT_ID`). `runtime_mode: auto` keeps Agent Zero behavior; only
+  `host` swaps the Docker default URL for `imperium.host_base_url` and agent id
+  `scribe`. The client pins the path to `/harnesses/<agent_id>/v1` with
+  `agent_id` in `{a0_scribe, scribe}`; both also go in `X-Agent-Id`/`X-App-Id`.
+- `pen_paper_writer._store()` returns `a0_pen_paper.sessions_store` when
+  importable, else `_PnpCliStore` over `pnp --json` (`$PNP_BIN` or PATH). The CLI
+  store keeps focus in `$PEN_PAPER_HOME/.scribe_focus.json` (or `runtime_dir`),
+  routes non-JSON `execution_log` prose to `findings`, prefixes `[scribe]`
+  (no CLI author flag), and has no State-DOX: state reads return `{}`.
+  With no `pnp`, writes return `{"ok": False, "error": "pnp_unavailable"}`.
+- `state_prompt.load_for_chat` reads through `pen_paper_writer._store()`.
 
 ## Verification
 
 - Run `python -m unittest tests.test_state_tracking -v` for state behavior.
+- Run `python -m unittest tests.test_host_hermes_compat -v` when changing config,
+  client identity, or the Pen & Paper store fallback.
 - Run `python -m py_compile` on touched helper files.
 
 ## Child DOX Index

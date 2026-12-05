@@ -9,9 +9,15 @@ enabled: true
 # enforce  → also flag workflow deviations before tools run (Phase E, soft)
 authority_level: observe
 
+# auto / agent_zero → Docker harness below. host → imperium.host_base_url and
+# agent id "scribe" (Hermes, Pi, standalone hosts). Env: SCRIBE_RUNTIME_MODE.
+runtime_mode: auto
+
 # Dedicated, pinned local harness in standalone Imperium. No direct-slot fallback.
 imperium:
   base_url: http://host.docker.internal:9000/harnesses/a0_scribe/v1
+  host_base_url: http://127.0.0.1:9000/harnesses/scribe/v1
+  agent_id: a0_scribe
   api_key_env: IMPERIUM_API_KEY
   timeout_seconds: 60
   priority: low

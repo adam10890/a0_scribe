@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install PyYAML
-      - run: python -m unittest tests.test_state_tracking tests.test_skill_contracts tests.test_review_findings tests.test_imperium_client -v
+      - run: python -m unittest tests.test_state_tracking tests.test_skill_contracts tests.test_review_findings tests.test_imperium_client tests.test_host_hermes_compat -v
         working-directory: workspace/usr/plugins/a0_scribe
       - run: python -m compileall -q helpers extensions execute.py
         working-directory: workspace/usr/plugins/a0_scribe
