@@ -218,12 +218,41 @@ checks connectivity; it does not certify inference quality or installed hooks.
 The worker always records deterministic events before model budget/network work.
 Malformed/empty replies, auth errors and timeouts produce no fabricated note.
 
+### Host runtimes (Hermes, Pi, standalone Imperium)
+
+Agent Zero in Docker needs no change: `runtime_mode: auto` keeps the
+`host.docker.internal` harness above and agent id `a0_scribe`. On the host,
+opt in explicitly:
+
+```bash
+export SCRIBE_RUNTIME_MODE=host            # -> http://127.0.0.1:9000/harnesses/scribe/v1, agent id "scribe"
+export SCRIBE_CONFIG_PATH=/path/to/scribe.yaml   # optional YAML overlay (same keys as default_config.yaml)
+export SCRIBE_IMPERIUM_BASE_URL=...        # optional; must end in /harnesses/<agent_id>/v1
+export SCRIBE_AGENT_ID=scribe              # optional; a0_scribe or scribe
+export PNP_BIN=/path/to/pnp                # optional; otherwise `pnp` on PATH
+export PEN_PAPER_HOME=/path/to/pen-paper   # where pnp keeps sessions; Scribe keeps .scribe_focus.json here
+```
+
+Precedence: built-in defaults < `default_config.yaml` < Agent Zero plugin config
+< `SCRIBE_CONFIG_PATH` < environment. The client pins the harness path to
+`/harnesses/<agent_id>/v1` and sends that id as `X-Agent-Id`/`X-App-Id`; all
+other client guarantees (no proxies, redirects or fallback host) are unchanged.
+
+When `a0_pen_paper` cannot be imported, notes are written with the standalone
+`pnp --json` CLI into a per-chat `scribe_<chat_id>` session (template
+`agent-loop`). Prose meant for `execution_log` lands in `findings` because the
+CLI accepts only JSON steps there, and entries are prefixed `[scribe]` because
+the CLI has no author field. State-DOX tracking (`events.jsonl`, session and
+workflow state) still requires `a0_pen_paper`; on hosts the working-state block
+is rendered empty. Without `pnp`, writes return
+`{"ok": false, "error": "pnp_unavailable"}` and the host agent keeps running.
+
 ### Validate, update and rollback
 
 Run from this plugin folder inside the `usr/plugins/a0_scribe` layout:
 
 ```powershell
-python -m unittest tests.test_state_tracking tests.test_skill_contracts tests.test_review_findings tests.test_imperium_client -v
+python -m unittest tests.test_state_tracking tests.test_skill_contracts tests.test_review_findings tests.test_imperium_client tests.test_host_hermes_compat -v
 python execute.py
 python -m pip list --outdated
 # In an isolated environment after reviewing the update:

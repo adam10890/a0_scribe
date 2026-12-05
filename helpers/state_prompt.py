@@ -32,9 +32,9 @@ def render_working_state(
 
 def load_for_chat(chat_id: str, *, prefix: str = "scribe", prefer_focus: bool = True) -> str:
     """Resolve the chat workspace and render its current compact state."""
-    from usr.plugins.a0_pen_paper.helpers import sessions_store
     from usr.plugins.a0_scribe.helpers import pen_paper_writer
 
+    sessions_store = pen_paper_writer._store()
     workspace = pen_paper_writer.resolve_session(chat_id, prefix=prefix, prefer_focus=prefer_focus)
     state = sessions_store.read_session_state(workspace)
     workflows: dict[str, dict[str, Any]] = {}
